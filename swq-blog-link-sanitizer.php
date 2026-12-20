@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SWQ Blog Link Sanitizer
  * Description: Remove the chatgpt.com UTM source from blog post hyperlinks on save.
- * Version: 2026.12.19.1
+ * Version: 2026.12.20.1
  * Requires at least: 6.9
  */
 
@@ -43,7 +43,9 @@ final class SWQ_Blog_Link_Sanitizer {
 		// Custom REST dispatch overrides include the full-article translation job,
 		// which owns the validated body through apply and exact persistence. The
 		// normal REST posts controller saves after this dispatch filter returns.
-		if ( doing_filter( 'rest_dispatch_request' ) ) {
+		// Newer pipeline entry points declare the specific validated body through
+		// a scoped filter, including abilities, admin actions and background jobs.
+		if ( doing_filter( 'rest_dispatch_request' ) || apply_filters( 'swq_blog_link_sanitizer_preserve_translation', false, $data ) ) {
 			return $data;
 		}
 
